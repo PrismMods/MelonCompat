@@ -17,6 +17,8 @@ public static class LoaderUmm {
 
     public static bool Load(UnityModManager.ModEntry modEntry) {
         UnityModManager.ModEntry.ModLogger log = modEntry.Logger;
+        // 7th Beat Games' modding rules: the game's own log must say it is modded.
+        UnityEngine.Debug.Log($"This game is modded (MelonCompat {modEntry.Info.Version}).");
         try {
             // Running under the real MelonLoader means MelonLoader.dll is already
             // in the process. Loading a second one would double-register every
