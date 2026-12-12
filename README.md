@@ -62,6 +62,12 @@ Dependencies are found beside the mod, in the mod's own subfolder, or in `UserLi
 
 Running under the real MelonLoader? MelonCompat detects it and stops, so nothing loads twice.
 
+## Good to know
+
+- **Unofficial.** MelonCompat isn't made by or affiliated with 7th Beat Games.
+- **Stability.** Mods and mod loaders can crash the game or make it unstable. After the game updates, uninstall your mod loader, then install it again once your mods support the new version.
+- **Major AI use.** AI tools wrote much of this project's code and documentation. People direct, review and test the work.
+
 ## Build from source
 
 Requires the .NET SDK (see [`global.json`](global.json)). Point `<GamePath>` in [`Directory.Build.props`](Directory.Build.props) at your ADOFAI install first.
