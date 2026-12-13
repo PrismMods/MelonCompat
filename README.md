@@ -9,6 +9,11 @@
 [![Discord](https://img.shields.io/discord/1499236885409566891?logo=discord&logoColor=white&label=Discord&color=5865F2)](https://discord.gg/mAzAghu5Xq)
 </div>
 
+> [!IMPORTANT]
+> MelonCompat is no longer maintained. To use both kinds of mods together, please use MelonLoader with [UMMBridge](https://github.com/sbrothers7/UMMBridge).
+>
+> MelonCompat은 더 이상 관리되지 않습니다. 두 종류의 모드를 함께 사용하려면 MelonLoader와 [UMMBridge](https://github.com/sbrothers7/UMMBridge)를 사용하시기 바랍니다.
+
 Run **MelonLoader mods** in *A Dance of Fire and Ice* without MelonLoader — MelonCompat is a UnityModManager mod that ships a drop-in `MelonLoader.dll` shim, so Melon mods load side by side with your usual UMM mods.
 
 > [!NOTE]
