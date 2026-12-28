@@ -21,14 +21,16 @@ internal static class TranslationTest {
         Assembly.LoadFrom(Path.Combine(directory, "dnlib.dll"));
 
         BindLog();
-        Check("Harmony is UnityModManager's, not HarmonyX's", harmony.GetName().Version.ToString(), "2.4.2.0");
+        // Whatever version UnityModManager ships; HarmonyX is told apart by a type only it has.
+        string harmonyVersion = harmony.GetName().Version.ToString();
+        Check("Harmony is UnityModManager's, not HarmonyX's", (harmony.GetType("HarmonyLib.Tools.Logger") == null).ToString(), "True");
 
         Assembly mod = Translate(Path.Combine(directory, "SampleMelonMod.dll"));
         Type sample = mod.GetType("SampleMelonMod.SampleMod", true);
 
         // The mod is compiled against HarmonyX and must end up on UnityModManager's
         // Harmony, translated.
-        Check("mod runs on UnityModManager's Harmony", HarmonyBinding(mod), "0Harmony 2.4.2.0");
+        Check("mod runs on UnityModManager's Harmony", HarmonyBinding(mod), "0Harmony " + harmonyVersion);
 
         // Each of these would throw MissingMethodException on an untranslated mod.
         Check("HarmonyX-only calls run", Invoke(sample, "TouchHarmonyX"), "ok");
@@ -38,9 +40,30 @@ internal static class TranslationTest {
         Check("automatic PatchAll applies the mod's patches", AutoPatch(mod), "unpatched->patched");
         Check("internal calls are patched by redirecting call sites", ExternRedirect(mod), "patched->9999");
         Check("preferences round-trip through TOML", PreferencesRoundTrip(), "False|42");
+        Check("MelonLoader 0.7's eight-argument CreateEntry exists", HasCreateEntry(8), "True");
+        Check("game root is outside the macOS app bundle", GameRoot("/x/Game/Game.app/Contents/Resources"), "/x/Game");
+        Check("game root is the Mods folder's parent elsewhere", GameRoot("/x/Game"), "/x/Game");
 
         Console.WriteLine(failures == 0 ? "PASS" : $"FAIL ({failures})");
         return failures == 0 ? 0 : 1;
+    }
+
+    private static string HasCreateEntry(int parameters) {
+        try {
+            return (FindMethod(shim.GetType("MelonLoader.MelonPreferences_Category", true), "CreateEntry", 1, parameters) != null).ToString();
+        } catch(Exception e) {
+            return "threw: " + e.Message;
+        }
+    }
+
+    private static string GameRoot(string modsParent) {
+        try {
+            Type environment = shim.GetType("MelonLoader.Utils.MelonEnvironment", false) ?? shim.GetType("MelonLoader.MelonEnvironment", true);
+            environment.GetMethod("SetGameRootDirectory").Invoke(null, new object[] { modsParent });
+            return (string)environment.GetProperty("GameRootDirectory").GetValue(null, null);
+        } catch(Exception e) {
+            return "threw: " + e;
+        }
     }
 
     private static string HarmonyBinding(Assembly mod) {

@@ -29,7 +29,13 @@ public class MelonPreferences_Category {
     public MelonPreferences_Entry<T> CreateEntry<T>(string identifier, T defaultValue, string displayName, bool isHidden) =>
         CreateEntry(identifier, defaultValue, displayName, null, isHidden, false, null);
 
-    public MelonPreferences_Entry<T> CreateEntry<T>(string identifier, T defaultValue, string displayName = null, string description = null, bool isHidden = false, bool dontSaveDefault = false, ValueValidator validator = null) {
+    // MelonLoader 0.7 has this seven-argument overload without defaults next to the
+    // eight-argument one below; a mod binds to whichever its loader version had.
+    public MelonPreferences_Entry<T> CreateEntry<T>(string identifier, T defaultValue, string displayName, string description, bool isHidden, bool dontSaveDefault, ValueValidator validator) =>
+        CreateEntry(identifier, defaultValue, displayName, description, isHidden, dontSaveDefault, validator, null);
+
+    // ponytail: oldIdentifier is accepted and ignored, so a renamed entry starts from its default; migrate the saved value if a mod needs it.
+    public MelonPreferences_Entry<T> CreateEntry<T>(string identifier, T defaultValue, string displayName = null, string description = null, bool isHidden = false, bool dontSaveDefault = false, ValueValidator validator = null, string oldIdentifier = null) {
         if(string.IsNullOrEmpty(identifier)) throw new ArgumentException("a preference needs an identifier", nameof(identifier));
 
         MelonPreferences_Entry existing = GetEntry(identifier);

@@ -18,6 +18,10 @@ public static class MelonEnvironment {
     // inside the install rather than one.
     public static void SetGameRootDirectory(string path) {
         if(string.IsNullOrEmpty(path)) return;
+        // UnityModManager 0.34.1+ can report a Mods folder inside the macOS app
+        // bundle. The install root is still the folder that holds the bundle.
+        int bundle = path.IndexOf(".app" + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+        if(bundle >= 0) path = Path.GetDirectoryName(path[..bundle]);
         gameRoot = Path.GetFullPath(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
     }
     public static string ModsDirectory => Path.Combine(GameRootDirectory, ModsFolderName);
