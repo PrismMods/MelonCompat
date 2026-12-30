@@ -1,6 +1,6 @@
 <div align="center">
 <p>
-    <img src="https://capsule-render.vercel.app/api?type=waving&color=C8BEB2&height=300&section=header&text=MelonCompat&fontSize=90&animation=fadeIn&fontAlignY=38&desc=An%20all%20in%20one%20mod%20for%20A%20Dance%20of%20Fire%20and%20Ice.&descAlignY=55&descAlign=62%22"/>
+    <img src="https://capsule-render.vercel.app/api?type=waving&color=C8BEB2&height=300&section=header&text=MelonCompat&fontSize=90&animation=fadeIn&fontAlignY=38&desc=MelonLoader%20mods%20for%20A%20Dance%20of%20Fire%20and%20Ice.&descAlignY=55&descAlign=62%22"/>
 </p>
 
 [![Latest Release](https://img.shields.io/github/v/release/PrismMods/MelonCompat?include_prereleases&sort=date&label=release&logo=github)](https://github.com/PrismMods/MelonCompat/releases/latest)
@@ -9,22 +9,19 @@
 [![Discord](https://img.shields.io/discord/1499236885409566891?logo=discord&logoColor=white&label=Discord&color=5865F2)](https://discord.gg/mAzAghu5Xq)
 </div>
 
-Run **MelonLoader mods** in *A Dance of Fire and Ice* without MelonLoader — MelonCompat is a UnityModManager mod that ships a drop-in `MelonLoader.dll` shim, so Melon mods load side by side with your usual UMM mods.
+MelonCompat runs **MelonLoader mods** in *A Dance of Fire and Ice* (ADOFAI) without MelonLoader. It is a UnityModManager (UMM) mod that includes a replacement `MelonLoader.dll`, so Melon mods load alongside your UMM mods.
 
 > [!NOTE]
-> Mods that use an IL manipulator won't work.
-
----
+> Mods that use an IL manipulator are not supported.
 
 ## Install
 
 1. Download **MelonCompat** from the [releases page](https://github.com/PrismMods/MelonCompat/releases/latest) and install it like any other UnityModManager mod.
-2. Launch ADOFAI once — a `MelonMods` folder appears in your ADOFAI folder.
-3. Done.
+2. Start ADOFAI once. MelonCompat creates a `MelonMods` folder in your ADOFAI folder.
 
-## Installing Melon mods
+## Install Melon Mods
 
-Most ADOFAI Melon mod zips look something like this:
+Most Melon mods for ADOFAI come in a zip with this structure:
 
 ```
 MLMods/
@@ -33,67 +30,62 @@ MLMods/
 └── UserLibs/
 ```
 
-1. Rename `Mods` → `MelonMods`.
-2. Drag the folders into the root of your ADOFAI folder:
+1. Rename `Mods` to `MelonMods`.
+2. Drag the folders into your ADOFAI folder, which then looks like this:
 
 ```
 A Dance of Fire and Ice/
-├── Mods/          UnityModManager mods (MelonCompat lives here)
-├── MelonMods/     MelonLoader mods go here
+├── Mods/          UnityModManager mods, including MelonCompat
+├── MelonMods/     MelonLoader mods
 ├── UserData/      mod settings and saves
 └── UserLibs/      shared dependencies
 ```
 
 > [!TIP]
-> Folder names vary between zips. Whatever the mod `.dll` files sit in is the folder to rename to `MelonMods`.
+> Folder names vary between zips. The folder to rename to `MelonMods` is the one that contains the mod's `.dll` files.
 
-Dependencies are found beside the mod, in the mod's own subfolder, or in `UserLibs` — all three are searched automatically.
+MelonCompat searches for dependencies beside the mod, in the mod's own subfolder and in `UserLibs`.
 
-## What works
+## Compatibility
 
-| | |
+| Feature | Support |
 |---|---|
-| ✅ | `MelonMod` lifecycle — `OnInitializeMelon`, `OnUpdate`, `OnFixedUpdate`, `OnLateUpdate`, `OnGUI`, `OnApplicationQuit` |
-| ✅ | Scene events, `MelonCoroutines`, `MelonLogger`, `MelonEvents` |
-| ✅ | `MelonPreferences` with TOML files in `UserData` |
-| ✅ | HarmonyX patching, bridged onto UnityModManager's Harmony |
-| ❌ | Mods using an IL manipulator |
-| ❌ | IL2CPP-only mods — ADOFAI is Mono |
+| `MelonMod` lifecycle: `OnInitializeMelon`, `OnUpdate`, `OnFixedUpdate`, `OnLateUpdate`, `OnGUI`, `OnApplicationQuit` | Supported |
+| Scene events, `MelonCoroutines`, `MelonLogger`, `MelonEvents` | Supported |
+| `MelonPreferences`, with TOML files in `UserData` | Supported |
+| HarmonyX patches, which run on UnityModManager's Harmony | Supported |
+| Mods that use an IL manipulator | Not supported |
+| Mods built only for IL2CPP (ADOFAI uses Mono) | Not supported |
 
-Running under the real MelonLoader? MelonCompat detects it and stops, so nothing loads twice.
+If the game is running under MelonLoader itself, MelonCompat detects it and stops, so that no mod loads twice.
 
-## Good to know
+## Notes
 
-- **Unofficial.** MelonCompat isn't made by or affiliated with 7th Beat Games.
+- **Unofficial.** MelonCompat is not made by or affiliated with 7th Beat Games.
 - **Stability.** Mods and mod loaders can crash the game or make it unstable. After the game updates, uninstall your mod loader, then install it again once your mods support the new version.
 - **Major AI use.** AI tools wrote much of this project's code and documentation. People direct, review and test the work.
 
-## Build from source
+## Build from Source
 
-Requires the .NET SDK (see [`global.json`](global.json)). Point `<GamePath>` in [`Directory.Build.props`](Directory.Build.props) at your ADOFAI install first.
+The build requires the .NET SDK (see [`global.json`](global.json)). Before you build, set `<GamePath>` in [`Directory.Build.props`](Directory.Build.props) to your ADOFAI folder.
 
-```bash
-./scripts/pack.sh       # -> dist/MelonCompat/ + dist/MelonCompat.zip
-./scripts/install.sh    # pack, then copy into the game's Mods folder
-./scripts/run-tests.sh  # build the shim + sample mod, run the Mono harness
-```
+| Command | Purpose |
+|---|---|
+| `./scripts/pack.sh` | Builds `dist/MelonCompat/` and `dist/MelonCompat.zip`. |
+| `./scripts/install.sh` | Packs the mod, then copies it into the game's `Mods` folder. |
+| `./scripts/run-tests.sh` | Builds the shim and the sample mod, then runs the Mono test harness. |
+| `./scripts/check-mod.sh path/to/Mod.dll` | Lists everything a Melon mod needs that MelonCompat does not provide. Run it before you try the mod in the game. |
 
-Check a Melon mod against the shim before running it in-game — it lists everything MelonCompat is missing:
-
-```bash
-./scripts/check-mod.sh path/to/Mod.dll
-```
-
-## Project layout
+## Project Layout
 
 ```
-MelonCompat.Bootstrap/   thin UMM entry point + assembly redirector
-MelonCompat.Melon/       the shim itself, built as MelonLoader.dll
-  ├── Api/               MelonMod, MelonLogger, MelonEvents, ...
+MelonCompat.Bootstrap/   UMM entry point and assembly redirector
+MelonCompat.Melon/       the shim, built as MelonLoader.dll
+  ├── Api/               MelonMod, MelonLogger, MelonEvents and others
   ├── Prefs/             MelonPreferences and the TOML reader
-  └── Support/           Harmony bridge, Unity host, probe paths
-samples/SampleMelonMod/  minimal Melon mod used by the tests
-tools/RefScan/           compatibility scanner behind check-mod.sh
+  └── Support/           Harmony bridge, Unity host and probe paths
+samples/SampleMelonMod/  minimal Melon mod that the tests use
+tools/RefScan/           compatibility scanner that check-mod.sh runs
 ```
 
 ## License
